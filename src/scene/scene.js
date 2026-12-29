@@ -1,15 +1,16 @@
 import * as THREE from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { SKILLS } from '../data.js'
 import { createMe } from './person.js'
 
-export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleSky, lost }) => {
+export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleSky, shown, lost }) => {
   const TAU = Math.PI * 2, V3 = THREE.Vector3
   let seed = 7
   const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647 }
 
   const gl = new THREE.WebGLRenderer({ powerPreference: 'high-performance' })
-  let ratio = Math.min(devicePixelRatio, 1.75)
+  let ratio = Math.min(devicePixelRatio, 1.75, Math.max(1, Math.sqrt(1.25e6 / (innerWidth * innerHeight))))
   gl.setPixelRatio(ratio)
   gl.toneMapping = THREE.ACESFilmicToneMapping
   gl.autoClear = true
@@ -76,8 +77,8 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     const m = new THREE[phys ? 'MeshPhysicalMaterial' : 'MeshStandardMaterial']({ color, roughness: .85, ...o }), id = [h, code, bump, vert, frag, !!phys].join('|')
     m.onBeforeCompile = s => {
       s.uniforms.time = U.time; s.uniforms.noiseT = U.noiseT
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;uniform float time;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvO=position;${vert}`)
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 own;varying vec3 vO;uniform float time;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvO=own;${vert}`)
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO;uniform float time;${NOISE}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\nfloat hgt=${h};${code}`)
         .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -136,10 +137,13 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     code: `float band=n3(vec3(vO.x*.7,vO.y*7.+hgt*1.5,vO.z*.7));
       vec3 soil=mix(vec3(.20,.10,.05),vec3(.46,.25,.13),hgt),stone=mix(vec3(.20,.16,.15),vec3(.56,.46,.40),hgt*.75)*mix(.75,1.15,band);
       diffuseColor.rgb=mix(stone,soil,smoothstep(-.75,-.3,vO.y+(hgt-.5)*.5));` })
-  const blade = new THREE.PlaneGeometry(.022, .15, 1, 3)
-  { const p = blade.attributes.position
+  // The islands are small on screen, so their blades have one segment instead of three
+  const [blade, stub] = [3, 1].map(parts => {
+    const blade = new THREE.PlaneGeometry(.022, .15, 1, parts), p = blade.attributes.position
     for (let i = 0; i < p.count; i++) { const k = p.getY(i) / .15 + .5; p.setXYZ(i, p.getX(i) * (1 - k * .9), k * .15, k * k * .035) }
-    const n = blade.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0) }
+    const n = blade.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0)
+    return blade
+  })
   const grass = surf(0xffffff, { side: THREE.DoubleSide, bump: 0, h: 'vO.y*6.6', code: 'diffuseColor.rgb*=mix(.42,1.25,hgt);', roughness: .7,
     vert: 'vec3 ip=instanceMatrix[3].xyz;float wv=n3v(ip.xz*1.4+time*.9)-.4;transformed.x+=wv*position.y*position.y*9.;transformed.z+=wv*position.y*position.y*5.;',
     frag: 'normal=normalize(vNormal);' })
@@ -202,7 +206,7 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
       const j = e < .02 ? 1 : 1 + (.10 * Math.sin(t * 7 + e * 5 + n) + .07 * Math.sin(t * 13 - e * 9) + .06 * Math.sin(e * 24 + Math.sin(t * 3) * 2)) * Math.min(e * 5, 1)
       return [x0 * w * j, y1 - e * R * (.84 + .16 * Math.sin(t * 4 + n) * (1 - e)), z0 * w * j]
     }, cliff)
-    const lawn = many(g, blade, grass, 4200, (d, i, c) => {
+    const lawn = many(g, stub, grass, 4200, (d, i, c) => {
       let x, z, t = 0
       do { const q = rnd(0, TAU), r = Math.sqrt(rnd()) * .93 * R * coast(q, n); x = Math.sin(q) * r; z = Math.cos(q) * r } while (t++ < 12 && keep.some(([u, v, r]) => Math.hypot(x - u, z - v) < r))
       d.position.set(x, t > 12 ? -.6 : -.02, z); d.rotation.set(rnd(-.25, .25), rnd(0, TAU), 0); d.scale.set(1, rnd(.5, 1.15), 1)
@@ -450,15 +454,17 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
       gl_FragColor=vec4(mix(vec3(.75,.9,1.),vec3(1.),g)*(1.-.25*dark)*(1.+g*2.),min(.025+f*.42+g*.75,1.));}` })
   const ballGeo = new THREE.SphereGeometry(.47, 40, 28), svg = new SVGLoader()
   for (const [n, k] of SKILLS.entries()) {
-    const o = new THREE.Group(), core = new THREE.Group(), path = svg.parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${k.d}"/></svg>`).paths[0]
-    const paint = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .42, envMapIntensity: .55, clearcoat: .6, clearcoatRoughness: .15, emissive: c, emissiveIntensity: .22 }), main = paint(k.color)
+    const o = new THREE.Group(), core = new THREE.Group()
+    const paint = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .42, envMapIntensity: .55, clearcoat: .6, clearcoatRoughness: .15, emissive: c, emissiveIntensity: .22 })
+    for (const [color, d] of k.parts ?? [[k.color, k.d]]) {
+    const main = paint(color)
     if (k.neutral) neutral.push(main)
-    for (const sh of path.toShapes()) {
+    for (const sh of svg.parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${d}"/></svg>`).paths[0].toShapes()) {
       const g = new THREE.ExtrudeGeometry(sh, { depth: 3, bevelSize: .16, bevelThickness: .3, bevelSegments: 2, curveSegments: 8 }); g.translate(-12, -12, -1.5); g.scale(.0245, -.0245, .0245)
       const i = g.index; if (i) { const a = i.array; for (let q = 0; q < a.length; q += 3) [a[q], a[q + 1]] = [a[q + 1], a[q]] } else { const a = g.attributes.position; for (let q = 0; q < a.count; q += 3) { const x = a.getX(q), y = a.getY(q), z = a.getZ(q); a.setXYZ(q, a.getX(q + 1), a.getY(q + 1), a.getZ(q + 1)); a.setXYZ(q + 1, x, y, z) } }
       g.computeVertexNormals(); g.computeBoundingBox(); const b = g.boundingBox
       add(core, g, k.k === 'python' && b.min.y + b.max.y < 0 ? paint('#ffd43b') : main)
-    }
+    } }
     if (k.k === 'typescript') add(core, box(.52, .52, .05), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5 }))
     const shell = new THREE.Mesh(ballGeo, glass); shell.layers.set(1); o.add(core, shell); o.userData = { k: k.k, orbit: orbits[n % 2], a: ((n >> 1) + n % 2 * .5) / (SKILLS.length / 2) * TAU, core, size: .84 }
     wheel.add(o); orbs.push(o)
@@ -516,7 +522,7 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
   const plane = new THREE.Plane(), clip = new THREE.Vector4(), q4 = new THREE.Vector4()
   const orb = new THREE.Mesh(new THREE.SphereGeometry(5, 12, 8)); orb.position.copy(U.sun.value).multiplyScalar(130); orb.updateMatrixWorld()
 
-  let W = 1, H = 1, far = 20, spin = TAU / 8, goal = null, picked = '', night = false, dist = 0, held = null, slow = 0, ticks = 0, close = 0, born = 0, wide = true, stepNow = 0, turnA = 0, turnV = .32, skill = '', RR = 2.8, K = .4
+  let W = 1, H = 1, far = 20, spin = TAU / 8, goal = null, picked = '', night = false, dist = 0, held = null, slow = 0, ticks = 0, close = 0, born = 0, primed = false, wide = true, stepNow = 0, turnA = 0, turnV = .32, skill = '', RR = 2.8, K = .4
   const size = () => {
     W = stage.clientWidth; H = stage.clientHeight
     wide = innerWidth > 900; const ox = wide ? -W * .19 : 0, oy = wide ? -H * .07 : -H * .17
@@ -529,7 +535,7 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     RR = wide ? 2.8 : 1.75; K = wide ? .42 : .32
     far = Math.max(8.4, (wide ? 7.4 : 4.9) / (.728 * cam.aspect * (wide ? .64 : 1)))
   }
-  const sizer = new ResizeObserver(size); sizer.observe(stage); size()
+  const sizer = new ResizeObserver(() => { usedAt = performance.now(); size() }); sizer.observe(stage); size()
   dist = far
 
   const turn = to => { const d = to - spin; goal = spin + Math.atan2(Math.sin(d), Math.cos(d)) }
@@ -562,9 +568,12 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
   cv.onpointercancel = () => { held = null; stage.classList.remove('drag') }
 
   let dead = false
-  cv.addEventListener('webglcontextlost', () => { if (dead) return; dead = true; cv.remove(); gl.setAnimationLoop(null); seen.disconnect(); sizer.disconnect(); lost() })
+  cv.addEventListener('webglcontextlost', () => { if (dead) return; dead = true; cv.remove(); gl.setAnimationLoop(null); seen.disconnect(); sizer.disconnect(); ears.abort(); lost() })
 
-  let last = performance.now()
+  // 60 frames a second for the moments after an input, 30 for the rest (20 on a slow GPU), and none
+  // after half a minute without input or while another window is in use
+  let last = performance.now(), wakeAt = last, usedAt = last, dueAt = 0, step = 1 / 60, rest = 1 / 30, still = false, turnN = 0, enterAt = -1e5
+  const wake = () => { wakeAt = usedAt = performance.now() }, ears = new AbortController(), input = { passive: true, signal: ears.signal }
   const at = new V3(), lens3 = new V3(), palmAt = new V3(0, 1.62, .55), LEVEL = [2.35, 1.72, 2.1, 1.6]
   const dusk = new THREE.Color().setRGB(.90, .56, .38), deep = new THREE.Color().setRGB(.045, .085, .2), warm = new THREE.Color(0xffdcb0), cool = new THREE.Color(0x8fb0ff)
   const bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1)
@@ -572,8 +581,8 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     const now = performance.now(), raw = (now - last) / 1000, dt = Math.min(raw, .05), ease = calm ? 1 : 1 - Math.exp(-3.5 * dt)
     last = now
     if (++ticks > 40 && raw < .2) {
-      slow = slow * .95 + raw * .05
-      if (slow > .03 && ticks > 120 && ratio > .8) { ratio -= .25; ticks = 0; slow = 0; size() }
+      slow = slow * .95 + raw / step * .05
+      if (slow > 1.8 && ticks > 120 && ratio > .8) { ratio -= .25; ticks = 0; slow = 0; size() }
     }
     if (!calm) U.time.value += dt
     const time = U.time.value
@@ -588,7 +597,8 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     acts.prop = picked ? 'hold' : want > .5 && want < 1.5 ? 'pad' : 'laptop'
 
     at.set(0, 1.72, 0).lerp(v.set(0, wide ? 1.75 : 1.9, 0), pad).lerp(v.set(0, 2.2, 0), skills)
-    let d = far, lift = .2
+    const away = Math.pow(1 - Math.min(Math.max((now - enterAt - 500) / 2000, 0), 1), 3) // the camera moves in as the greeting leaves
+    let d = far * (1 + .5 * away), lift = .2 + .16 * away
     d += ((wide ? 5 : 6.6) - d) * pad; lift += (.05 - lift) * pad; d += ((wide ? 8.4 : Math.max(5.9 / (.728 * cam.aspect), 9)) - d) * skills; lift += (.03 - lift) * skills
     at.lerp(v.copy(palmAt).add(lens3.set(0, wide ? .17 : .52, .1)), close); d += ((wide ? 2.05 : 3.3) - d) * close; lift += (.30 - lift) * close; dist = d
     cam.position.set(at.x, at.y + d * lift, at.z + d); cam.lookAt(at)
@@ -616,7 +626,7 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     }
     turnV += ((skill ? .10 : .32) + Math.min(Math.abs(want - stepNow) * 6, 3) - turnV) * ease
     if (!calm && !(held && stepNow > 1.5)) turnA += dt * turnV
-    wheel.visible = skills > .01; wheel.scale.setScalar(Math.max(skills, .001)); wheel.position.copy(HUB);
+    wheel.visible = skills > .01 || !primed; wheel.scale.setScalar(Math.max(skills, .001)); wheel.position.copy(HUB);
     for (const m of neutral) { m.color.lerpColors(INK, CHALK, dark); m.emissive.copy(m.color) }
     for (const o of orbs) {
       const u = o.userData, a = u.a + turnA * u.orbit.way; u.size += ((skill === u.k ? 1.22 : .84) - u.size) * ease
@@ -637,12 +647,12 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     fish.visible = leap < 1
     fish.position.set(.42, -.2 + Math.sin(leap * Math.PI) * .5, 1.25 + leap * .4); fish.rotation.x = (leap - .5) * 2.3
 
-    sea.visible = false; gl.shadowMap.autoUpdate = !born
-    gl.setRenderTarget(shot); gl.render(scene, mirror)
-    sea.visible = true; gl.shadowMap.autoUpdate = true
+    const full = step < .02 || !(turnN = (turnN + 1) % 3) // at rest the reflection and the shadows follow every third frame
+    if (full) { sea.visible = false; gl.shadowMap.autoUpdate = !born; gl.setRenderTarget(shot); gl.render(scene, mirror); sea.visible = true }
+    gl.shadowMap.autoUpdate = full
     gl.setRenderTarget(film); gl.render(scene, cam)
     gl.setRenderTarget(null); gl.render(lens, flatCam)
-    if (!born) { born = performance.now(); stage.classList.add('ready'); stage.dataset.ms = Math.round(born) }
+    if (!born && primed) { born = performance.now(); stage.classList.add('ready'); stage.dataset.ms = Math.round(born); shown() }
 
     for (const [n, o] of isles.entries()) {
       const b = tags[n], w = b.offsetWidth
@@ -651,23 +661,76 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
       b.style.transform = `translate(${x}px,${y}px)`; b.style.visibility = pad > .3 || close > .25 ? 'hidden' : ''
     }
   }
-  const seen = new IntersectionObserver(([e]) => { last = performance.now(); gl.setAnimationLoop(e.isIntersecting ? draw : null) })
+  const loop = now => {
+    if (held || goal !== null) wake()
+    step = now - wakeAt < 2500 ? 1 / 60 : rest
+    if (now < dueAt - 4 || (born && now - usedAt > (document.hasFocus() ? 30000 : 2500))) return
+    dueAt = Math.max(dueAt + step * 1000, now); draw()
+  }
+  const seen = new IntersectionObserver(([e]) => { last = performance.now(); wake(); gl.setAnimationLoop(e.isIntersecting ? loop : null) })
+  addEventListener('scroll', wake, input)
+  for (const e of ['pointermove', 'pointerdown', 'keydown', 'focus']) addEventListener(e, () => { usedAt = performance.now() }, input)
   scene.environment = envs[0]
+
+  // One mesh per material on each island instead of one per plank. `own` keeps the position the patterns are drawn from
+  scene.traverse(o => { const a = o.geometry?.attributes; if (a && !a.own) o.geometry.setAttribute('own', a.position) })
+  world.updateMatrixWorld(true)
+  for (const g of [sand, ...isles]) {
+    const sets = new Map(), back = g.matrixWorld.clone().invert()
+    const walk = o => {
+      if (o === steam || o === boat || o === fish || o === fall) return
+      if (o.isMesh && !o.isInstancedMesh && !o.children.length) { const k = [o.material.uuid, o.castShadow, o.receiveShadow].join(); sets.has(k) ? sets.get(k).push(o) : sets.set(k, [o]) }
+      o.children.forEach(walk)
+    }
+    walk(g)
+    for (const set of sets.values()) if (set.length > 1) {
+      const one = new THREE.Mesh(mergeGeometries(set.map(o => {
+        const c = new THREE.BufferGeometry(), n = o.geometry.attributes.position.count
+        for (const k of ['position', 'normal', 'uv', 'own']) c.setAttribute(k, o.geometry.attributes[k].clone())
+        c.setIndex(o.geometry.index ? o.geometry.index.clone() : Array.from({ length: n }, (_, i) => i))
+        return c.applyMatrix4(back.clone().multiply(o.matrixWorld))
+      })), set[0].material)
+      one.castShadow = set[0].castShadow; one.receiveShadow = set[0].receiveShadow; g.add(one)
+      for (const o of set) { o.removeFromParent(); o.geometry.dispose() }
+    }
+  }
+
   ;(async () => {
     const parts = [sky, sea, ...hills.map(h => h.m), sand, hero, wheel, ...isles]
+    // The first draw of a material blocks the page, so they come in one part at a time and the buttons keep working
+    const mats = parts.map(o => { const s = new Set(); o.traverse(m => [m.material ?? []].flat().forEach(x => x.visible && s.add(x))); return s })
+    for (const s of mats) for (const m of s) m.visible = false
+    const met = new Set(); film.setSize(64, 36); shot.setSize(32, 18) // only the shaders matter here, not the pixels
     for (const [n, o] of parts.entries()) {
-      gl.setRenderTarget(film); const ready = gl.compileAsync(o, cam, scene); gl.setRenderTarget(null)
+      gl.setRenderTarget(film); const ready = gl.compileAsync({ traverse: f => o.traverse(f), traverseVisible() {} }, cam, scene); gl.setRenderTarget(null)
       await ready; if (dead) return
-      stage.style.setProperty('--load', (n + 1) / parts.length)
+      for (const m of mats[n]) {
+        if (m.visible) continue
+        while (still && !dead) await new Promise(r => setTimeout(r, 50)) // the greeting is leaving, do not stall it
+        m.visible = true
+        const key = [m.type, m.customProgramCacheKey(), !!m.map, m.side, m.transparent, m.alphaTest].join(); if (met.has(key)) continue
+        met.add(key); draw()
+        await new Promise(r => setTimeout(r)); if (dead) return
+      }
     }
+    size()
+    // Time a few frames: a GPU that needs more than 14 ms gets fewer pixels and frames, which keeps laptops quiet
+    const c = gl.getContext(), px = new Uint8Array(4), cost = Math.min(...[0, 1, 2].map(() => {
+      const t = performance.now(); draw(); c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, px); return performance.now() - t
+    }))
+    if (cost > 14) { ratio = Math.min(ratio, Math.max(.8, ratio * Math.sqrt(14 / cost))); rest = 1 / 20; size() }
+    stage.dataset.cost = Math.round(cost)
+    U.time.value = 0; primed = true
     seen.observe(stage)
-    setTimeout(acts.wave, 900)
   })().catch(e => { console.error(e); if (!dead) lost() })
 
   return {
-    aim: k => { picked = k; if (!k) settle() },
-    skill: k => { skill = k },
-    night: n => { night = n },
-    destroy: () => { dead = true; gl.setAnimationLoop(null); seen.disconnect(); sizer.disconnect(); cv.remove(); gl.dispose() }
+    aim: k => { wake(); picked = k; if (!k) settle() },
+    skill: k => { wake(); skill = k },
+    night: n => { wake(); night = n },
+    hold: on => { still = on },
+    enter: () => { wake(); enterAt = performance.now() },
+    wave: () => { wake(); acts.wave() },
+    destroy: () => { dead = true; ears.abort(); gl.setAnimationLoop(null); seen.disconnect(); sizer.disconnect(); cv.remove(); gl.dispose() }
   }
 }

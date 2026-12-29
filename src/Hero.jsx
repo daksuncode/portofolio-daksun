@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from './App.jsx'
+import Intro, { wanted } from './Intro.jsx'
 import { PROJECTS, SKILLS } from './data.js'
 
 const KEYS = PROJECTS.map(p => p.k)
@@ -9,29 +10,43 @@ export default function Hero({ onLang }) {
   const top = useRef(), stage = useRef(), tags = useRef(), world = useRef(null), act = useRef({})
   const [picked, setPicked] = useState(''), [skill, setSkill] = useState(''), [night, setNight] = useState(false)
   const [step, setStep] = useState(0), [flat, setFlat] = useState(false)
+  const [intro, setIntro] = useState(wanted), [up, setUp] = useState(false), go = useRef()
 
   const move = by => setPicked(p => KEYS[p ? (KEYS.indexOf(p) + by + KEYS.length) % KEYS.length : by > 0 ? 0 : KEYS.length - 1])
-  act.current = { pick: setPicked, pickSkill: k => setSkill(s => (s === k ? '' : k)), toggleSky: () => setNight(n => !n), move, step }
+  act.current = { picked, pick: setPicked, pickSkill: k => setSkill(s => (s === k ? '' : k)), toggleSky: () => setNight(n => !n), move, step }
 
   useEffect(() => {
     let gone = false, tries = 0, timer
+    // Building the scene blocks the page, so let the greeting or the still image show first
+    const shown = new Promise(r => { go.current = r; if (!intro) requestAnimationFrame(() => setTimeout(r)) })
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches
     const boot = async () => {
       stage.current.classList.remove('ready')
       try {
         const { createScene } = await import('./scene/scene.js')
+        await shown
         if (gone) return
         world.current = createScene({
           stage: stage.current, track: top.current, calm, tags: [...tags.current.children],
           pick: k => act.current.pick(k), pickSkill: k => act.current.pickSkill(k), toggleSky: () => act.current.toggleSky(),
+          shown: () => setUp(true),
           lost: () => { world.current = null; if (tries++ < 1) timer = setTimeout(boot, 1200); else setFlat(true) },
         })
+        if (act.current.picked) world.current.aim(act.current.picked)
         world.current.night(document.querySelector('#sky').dataset.night === 'true')
       } catch (e) { console.error(e); setFlat(true) }
     }
     boot()
     return () => { gone = true; clearTimeout(timer); world.current?.destroy(); world.current = null }
   }, [])
+
+  useEffect(() => {
+    if (intro) return
+    try { localStorage.met = 1 } catch {}
+    if (!up) return
+    const timer = setTimeout(() => world.current?.wave(), 900)
+    return () => clearTimeout(timer)
+  }, [intro, up])
 
   useEffect(() => { world.current?.aim(picked) }, [picked])
   useEffect(() => { world.current?.skill(skill) }, [skill])
@@ -63,7 +78,7 @@ export default function Hero({ onLang }) {
   const project = PROJECTS.find(p => p.k === picked), tool = SKILLS.find(s => s.k === skill)
 
   return (
-    <section id="top" ref={top} className={flat ? 'flat' : ''}><i id="skill" /><div className="pin">
+    <section id="top" ref={top} className={flat ? 'flat' : ''}><i id="skill" />{intro && <Intro up={up || flat} started={() => go.current()} leave={() => { if (up) world.current?.enter(); else world.current?.hold(true) }} done={() => { go.current(); world.current?.hold(false); setIntro(false) }} />}<div className="pin">
       <header>
         <a className="me" href="#top">Daksun</a>
         <nav>

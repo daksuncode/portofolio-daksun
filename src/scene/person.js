@@ -11,7 +11,7 @@ export const createMe = ({ screen }) => {
   piece(lid, box(.33, .007, .225), alu, 0, 0, -.115).rotation.x = 0
   piece(lid, new THREE.PlaneGeometry(.30, .195), screen, 0, -.004, -.115).rotation.x = Math.PI / 2
   const logo = piece(lid, new THREE.CircleGeometry(.026, 32), new THREE.MeshStandardMaterial({ color: 0xffc83d, emissive: 0xffa61e, emissiveIntensity: .5, roughness: .4 }), 0, .0098, -.115); logo.rotation.x = -Math.PI / 2
-  lid.rotation.x = 1.92
+  lid.rotation.x = 2.3
 
   const pad = new THREE.Group(), shell = new THREE.MeshPhysicalMaterial({ color: 0xf2f4f8, roughness: .38, clearcoat: .4 })
   { const s = new THREE.Shape(); s.moveTo(-.055, .050); s.lineTo(.055, .050); s.bezierCurveTo(.100, .056, .118, .030, .126, -.010); s.bezierCurveTo(.136, -.055, .134, -.092, .112, -.094); s.bezierCurveTo(.088, -.096, .080, -.044, .056, -.036); s.lineTo(-.056, -.036)
@@ -33,11 +33,17 @@ export const createMe = ({ screen }) => {
     c.fillStyle = '#53ABF3'; c.fill(new Path2D('M104.616 0H1.99213C0.891908 0 0 0.895802 0 2.00083V107.723C0 109.517 2.17107 110.405 3.41854 109.119L106.042 3.39755C107.273 2.12995 106.379 0 104.616 0Z')) }
   const mark = new THREE.CanvasTexture(art); mark.colorSpace = THREE.SRGBColorSpace; mark.anisotropy = 8
   const print = new THREE.MeshStandardMaterial({ map: mark, transparent: true, alphaTest: .3, roughness: .7, polygonOffset: true, polygonOffsetFactor: -2 })
-  logo.geometry = new THREE.PlaneGeometry(.056, .064); logo.material = print; logo.rotation.z = Math.PI
+  logo.geometry = new THREE.PlaneGeometry(.056, .064); logo.material = print
   const hips = me.children.find(o => o.isBone), chest = hips.children.filter(o => o.isBone).sort((a, b) => b.position.y - a.position.y)[0]
-  const patch = new THREE.PlaneGeometry(.084, .096, 12, 6), q = patch.attributes.position
-  for (let i = 0; i < q.count; i++) q.setZ(i, .112 * Math.sqrt(1 - (q.getX(i) / .135) ** 2) - Math.max(q.getY(i), 0) * .16)
-  patch.computeVertexNormals(); const badge = new THREE.Mesh(patch, print); badge.position.set(0, .165, 0); chest.add(badge)
+  const word = document.createElement('canvas'); word.width = 512; word.height = 128
+  const write = () => { const c = word.getContext('2d'); c.clearRect(0, 0, 512, 128); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '800 98px Gabarito,sans-serif'; c.fillText('Kohi-Labs', 256, 68, 500) }
+  write()
+  const wordMap = new THREE.CanvasTexture(word); wordMap.colorSpace = THREE.SRGBColorSpace; wordMap.anisotropy = 8
+  document.fonts?.load('800 98px Gabarito').then(() => { write(); wordMap.needsUpdate = true }, () => {})
+  const ink2 = print.clone(); ink2.map = wordMap
+  const patch = new THREE.PlaneGeometry(.212, .053, 24, 4), q = patch.attributes.position
+  for (let i = 0; i < q.count; i++) q.setZ(i, .1016 - 3.4 * q.getX(i) ** 2 - Math.max(q.getY(i) + .03, 0) * .2) // the front of the shirt, measured
+  patch.computeVertexNormals(); const badge = new THREE.Mesh(patch, ink2); badge.position.set(0, .23, 0); chest.add(badge)
 
   const palm = new THREE.Group(), props = { laptop: lap, pad, hold: palm }, POSE = { laptop: 'desk', pad: 'gamepad', hold: 'present' }
   lap.position.set(0, -.012, 0); lap.rotation.x = .06; pad.scale.setScalar(1.06); pad.rotation.x = -.75; pad.position.set(0, .038, .036)
@@ -51,7 +57,7 @@ export const createMe = ({ screen }) => {
     wave: () => { if (act.prop === 'hold') return; now = ''; busy = act.pose('hello'); act.face('laugh') },
     update(dt, calm) {
       t += dt; busy -= dt
-      if (busy <= 0 && now !== act.prop) { now = act.prop; act.hold(holders[now]); act.pose(POSE[now], { loop: true }) }
+      if (busy <= 0 && now !== act.prop) { now = act.prop; act.hold(holders[now]); act.pose(POSE[now], { loop: true }); if (calm) for (let i = 0; i < 60; i++) act.animate(.016, 0, false) }
       for (const [i, st] of pad.userData.sticks.entries()) st.rotation.set(Math.sin(t * 3.1 + i * 2) * .28, Math.cos(t * 2.3 + i) * .28, 0)
       act.animate(calm ? 0 : dt, 0, false)
     }

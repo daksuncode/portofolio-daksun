@@ -92,7 +92,7 @@ function Git() {
   const weeks = Math.ceil(CELLS.length / 7)
   return (
     <section id="git" className="band"><div className="in">
-      <h2>{t('Riwayat git dari PC saya', 'Git history from my PC')}</h2>
+      <h2>Git 2026 Recap</h2>
       <div className="two">
         <div><b>{Object.keys(COMMITS).length}</b><span>{t('hari aktif dalam 8 bulan', 'active days in 8 months')}</span></div>
         <p>{t(`${TOTAL.toLocaleString('id')} commit dari 7 Mei sampai 28 Desember 2026. Commit milik rekan tim tidak dihitung. Minggu terakhir Desember paling padat karena Fish-fi.`, `${TOTAL.toLocaleString('en')} commits from 7 May to 28 December 2026. Commits by teammates are not counted. The last week of December is the busiest because of Fish-fi.`)}</p>

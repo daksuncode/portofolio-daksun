@@ -24,7 +24,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #skill{position:absolute;top:calc(100% - 100svh)}
 .pin{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column}
 .pin::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#061a4dd9,#061a4d99 30%,#061a4d00 56%),linear-gradient(#061a4d73,#061a4d00 14%)}
-.flat .pin::before{display:none}
 .sr{position:absolute;opacity:0;pointer-events:none!important}
 .sr:focus-visible{position:static;opacity:1}
 header{position:relative;z-index:3;display:flex;align-items:center;gap:8px 26px;padding:14px var(--pad)}
@@ -35,13 +34,40 @@ header .me{font:800 22px Gabarito,sans-serif;margin-right:auto}
 .tog:hover{background:#ffffff47}
 #stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
 #stage.drag{cursor:grabbing}
-#stage{background:linear-gradient(#4f6fae,#e3b08c 22%,#54798c 23%,#0f4660)}
+/* The first frame of the 3D scene, at the point the camera looks at, until the scene itself is ready */
+#stage{background:#54798c url(/hero-tall.webp) 50% 67%/cover}
 #stage canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1s}
 #stage.ready canvas{opacity:1}
-#stage:not(.ready) #tags{visibility:hidden}
-#stage::after{content:"";position:absolute;left:50%;top:58%;width:min(240px,50vw);height:6px;border-radius:9px;background:linear-gradient(var(--sun) 0 0) 0/calc(var(--load,0)*100%) 100% no-repeat #ffffff4d;translate:-50%;transition:opacity .5s}
-#stage.ready::after,.flat #stage::after{opacity:0}
-@media(min-width:901px){#stage::after{left:69%}}
+#stage:not(.ready) :is(#tags,#hint){visibility:hidden}
+@media(min-width:901px){#stage{background:#54798c url(/hero-wide.webp) 69% 57%/cover}}
+#intro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:max(6vw,24px);overflow:hidden;background:#000;color:#fff;cursor:pointer}
+#intro:focus{outline:0}
+#intro[open]{display:grid;align-items:center}
+#intro::backdrop{background:none}
+html:has(#intro[open]:not(.go)){overflow:hidden}
+#intro div{position:relative;max-width:1000px}
+#intro p{max-width:none;font:400 clamp(16px,2.1vw,28px)/1.45 'Geist Mono',ui-monospace,Consolas,monospace;color:#ffffffb3}
+#intro p+p{margin-top:.5em}
+#intro p:first-child{font-size:clamp(30px,4.6vw,62px);font-weight:600;line-height:1.2;letter-spacing:-.03em;color:#fff}
+#intro .sign{color:var(--sun)}
+#intro b{display:inline-block;white-space:nowrap;font:inherit}
+#intro i{font-style:normal;opacity:0}
+#intro s{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(0)}
+#intro u{display:block;width:100px;height:100px;background:var(--sun);animation:blink 1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+#intro em{display:none;position:absolute;width:100%;height:100%;background:#000}
+#intro.go em{display:block}
+#intro.go{background:none}
+#intro.go div{animation:gone .25s both}
+#intro.go :is(s,button){visibility:hidden}
+@keyframes gone{to{opacity:0}}
+#intro [data-pane=fill]{left:0;top:0;width:100px;height:100px;transform-origin:0 0;background:var(--sun)}
+#intro [data-pane=top]{left:0;bottom:100%}
+#intro [data-pane=bottom]{left:0;top:0}
+#intro [data-pane=west]{right:100%;top:0}
+#intro [data-pane=east]{left:0;top:0}
+#intro .read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#intro button{position:absolute;right:var(--pad);bottom:24px}
 .flat #stage #tags{visibility:visible}
 #say{position:relative;z-index:2;flex:1;display:flex;align-items:center;padding:0 var(--pad) 40px;pointer-events:none}
 #say article{width:min(430px,38vw);display:grid;gap:20px}
@@ -117,7 +143,7 @@ header nav{display:none}
 .flat #tags{position:static;padding:20px var(--pad)}
 }
 @media(min-width:901px){header nav{display:flex;gap:26px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 .arrow{position:absolute;z-index:3;top:52%;width:56px;height:56px;border:0;border-radius:50%;background:#061a4dcc;color:#fff;display:grid;place-items:center}
 .arrow:hover{background:var(--sun);color:var(--ink)}
 .arrow svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
