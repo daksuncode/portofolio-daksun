@@ -106,6 +106,7 @@ html:has(#intro[open]:not(.go)){overflow:hidden}
 .stack{font-weight:600;color:#0850c0}
 
 #git{background:var(--blue);color:#fff}
+#git .from{margin-top:12px;font-size:20px;font-weight:600}
 #git .two{margin-top:36px;align-items:end}
 #git b{display:block;font:800 clamp(64px,10vw,132px)/.9 Gabarito,sans-serif;color:var(--sun)}
 #git b+span{font-size:22px;font-weight:600}

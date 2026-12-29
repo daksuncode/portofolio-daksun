@@ -93,6 +93,7 @@ function Git() {
   return (
     <section id="git" className="band"><div className="in">
       <h2>Git 2026 Recap</h2>
+      <p className="from">{t('GitLab, Gitea, dan GitHub', 'GitLab, Gitea and GitHub')}</p>
       <div className="two">
         <div><b>{Object.keys(COMMITS).length}</b><span>{t('hari aktif dalam 8 bulan', 'active days in 8 months')}</span></div>
         <p>{t(`${TOTAL.toLocaleString('id')} commit dari 7 Mei sampai 28 Desember 2026. Commit milik rekan tim tidak dihitung. Minggu terakhir Desember paling padat karena Fish-fi.`, `${TOTAL.toLocaleString('en')} commits from 7 May to 28 December 2026. Commits by teammates are not counted. The last week of December is the busiest because of Fish-fi.`)}</p>
