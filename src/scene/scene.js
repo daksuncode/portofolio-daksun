@@ -657,7 +657,7 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     for (const [n, o] of isles.entries()) {
       const b = tags[n], w = b.offsetWidth
       o.getWorldPosition(v); v.y += o.scale.x * (v.z < -.3 ? 3.1 : -2.1); v.project(cam)
-      const x = Math.min(Math.max((v.x + 1) / 2 * W - w / 2, 8), W - w - 8), y = Math.min((1 - v.y) / 2 * H, H - 108)
+      const x = Math.min(Math.max((v.x + 1) / 2 * W - w / 2, 8), W - w - 8), y = Math.min((1 - v.y) / 2 * H, H - 180) // stays above the arrows
       b.style.transform = `translate(${x}px,${y}px)`; b.style.visibility = pad > .3 || close > .25 ? 'hidden' : ''
     }
   }
