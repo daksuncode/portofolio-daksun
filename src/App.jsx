@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import Detail from './Detail.jsx'
 import Hero from './Hero.jsx'
 import { COMMITS, PROJECTS } from './data.js'
 
@@ -12,15 +13,21 @@ const remembered = () => {
   return l === 'id' || l === 'en' ? l : navigator.language.startsWith('id') ? 'id' : 'en'
 }
 
+const HERE = PROJECTS.find(p => location.pathname.replace(/\/$/, '') === `/projects/${p.slug}`)
+
 export default function App() {
   const [lang, setLang] = useState(remembered)
   useEffect(() => {
     document.documentElement.lang = lang
     try { localStorage.lang = lang } catch {}
   }, [lang])
+  // The browser looks for the section in the address before React has drawn it
+  useEffect(() => { document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' }) }, [])
+  const onLang = () => setLang(lang === 'id' ? 'en' : 'id')
+  if (HERE) return <Lang.Provider value={lang}><Detail project={HERE} onLang={onLang} /></Lang.Provider>
   return (
     <Lang.Provider value={lang}>
-      <Hero onLang={() => setLang(lang === 'id' ? 'en' : 'id')} />
+      <Hero onLang={onLang} />
       <Visitors />
       <Work />
       <Git />
@@ -53,7 +60,7 @@ function Visitors() {
   )
 }
 
-const WORKS = PROJECTS.filter(p => p.img)
+const WORKS = [...PROJECTS.slice(1), PROJECTS[0]]
 const FILTERS = [...new Set(WORKS.flatMap(p => p.skills))]
 
 function Work() {
@@ -61,6 +68,7 @@ function Work() {
   return (
     <section id="work" className="band"><div className="in">
       <h2>{t('Proyek dan alat yang saya pakai', 'Projects, and what I build them with')}</h2>
+      <p className="lead">{t('Dari gim 3D sampai peta energi surya. Tiap proyek punya halaman sendiri yang menceritakan masalahnya, cara saya membangunnya, dan teknologi di baliknya.', 'From a 3D game to a solar energy map. Each project has a page of its own about the problem, how it was built and the technology behind it.')}</p>
       <div id="chips" className="row">{FILTERS.map(s => (
         <button key={s} type="button" aria-pressed={only === s} onClick={() => setOnly(only === s ? '' : s)}>{s}</button>
       ))}</div>
@@ -69,10 +77,10 @@ function Work() {
         <article key={p.k} className={only && !p.skills.includes(only) ? 'work off' : 'work'}>
           <img src={p.img} alt={t(p.alt.id, p.alt.en)} loading="lazy" />
           <div>
-            <h3>{p.name}</h3>
+            <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
             <p>{t(p.text.id, p.text.en)}</p>
             <p className="stack">{p.skills.join(', ')}</p>
-            <span className="row">{p.links.map((l, i) => <a key={l.url} className={i ? 'btn line' : 'btn'} href={l.url}>{t(l.id, l.en)}</a>)}</span>
+            <span className="row"><a className="btn" href={`/projects/${p.slug}`} aria-label={`${t('Baca detail', 'Read more')}: ${p.name}`}>{t('Baca detail', 'Read more')}</a><a className="btn line" href={p.links[0].url}>{t(p.links[0].id, p.links[0].en)}</a></span>
           </div>
         </article>
       ))}</div>
@@ -121,6 +129,7 @@ function Journey() {
   return (
     <section id="path" className="band"><div className="in">
       <h2>{t('Dari ngoding di SMP sampai Kohi Labs', 'From coding in middle school to Kohi Labs')}</h2>
+      <p className="lead">{t('Saya belajar listrik dan otomasi sebelum ilmu komputer, mengajar desain, lalu meriset cara orang memakai aplikasi. Itu sebabnya saya mengerjakan sebuah produk dari desain sampai servernya.', 'I studied electrical work and automation before computer science, taught design, and researched how people use apps. That is why I work on a product from its design to its server.')}</p>
       <ol>{steps.map(([year, text]) => <li key={year}><b>{year}</b>{text}</li>)}</ol>
       <div className="two">
         <div><h3>{t('Asisten dosen praktikum', 'Assistant lecturer')}</h3><p>{t('Mengajar desain grafis, logo dan branding, hingga UI/UX di program vokasi Universitas Pakuan.', 'Taught graphic design, logo and branding, and UI/UX in the vocational programme at Universitas Pakuan.')}</p></div>
@@ -130,7 +139,7 @@ function Journey() {
   )
 }
 
-function Contact() {
+export function Contact() {
   const t = useT(), [copied, setCopied] = useState(false)
   const copy = async () => {
     try { await navigator.clipboard.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 2000) }
@@ -140,6 +149,7 @@ function Contact() {
     <>
       <section id="hi" className="band"><div className="in">
         <h2>{t('Kirim saya email', 'Send me an email')}</h2>
+        <p className="lead">{t('Ceritakan apa yang ingin Anda buat atau masalah yang sedang dihadapi. Beberapa kalimat saja sudah cukup untuk memulai.', 'Tell me what you want to build or what problem you are facing. A few sentences are enough to start.')}</p>
         <a id="mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
         <div className="row">
           <button className="btn" type="button" aria-live="polite" onClick={copy}>{copied ? t('Tersalin', 'Copied') : t('Salin alamat', 'Copy address')}</button>

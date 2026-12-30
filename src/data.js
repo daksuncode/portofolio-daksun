@@ -16,18 +16,19 @@ export const SKILLS = [
 ]
 
 export const PROJECTS = [
-  { k: 'kohi', name: 'Kohi Labs',
+  { k: 'kohi', slug: 'kohi-labs', name: 'Kohi Labs', img: '/img/kohi-labs.webp', skills: ['Cloudflare', 'AI agent', 'UI/UX'],
+    alt: { id: 'Halaman depan situs Kohi Labs', en: 'The home page of the Kohi Labs website' },
     text: { id: 'Software house sekaligus inkubator yang saya dirikan bersama tim. Kami mengerjakan proyek klien dan membangun produk sendiri.', en: 'The software house and incubator I co-founded. We take on client projects and build products of our own.' },
     links: [{ url: 'https://www.kohi-labs.com', id: 'Buka situs', en: 'Visit site' }] },
-  { k: 'fish', name: 'Fish-fi', img: '/img/fish-fi.jpg', skills: ['Three.js', 'Cloudflare'],
+  { k: 'fish', slug: 'fish-fi', name: 'Fish-fi', img: '/img/fish-fi.jpg', skills: ['Three.js', 'Cloudflare'],
     alt: { id: 'Desa di tepi danau pegunungan dalam Fish-fi', en: 'A village by a mountain lake in Fish-fi' },
     text: { id: 'Desa nelayan 3D yang santai di browser: mendayung, memancing, bertani, lalu naik balon ke Jepang, Wild West, Borneo, dan gurun. Semua model, suara, dan lagunya dibuat dengan kode.', en: 'A cozy 3D fishing village in the browser: row, fish, farm, then fly by balloon to Japan, the Wild West, Borneo and the desert. Every model, sound and song is made by code.' },
     links: [{ url: 'https://fish-fi.kohi-labs.com', id: 'Mainkan', en: 'Play it' }] },
-  { k: 'psh', name: 'PSH-Tech', img: '/img/psh-tech.jpg', skills: ['React', 'TypeScript', 'Cloudflare', 'AI agent'],
+  { k: 'psh', slug: 'psh-tech', name: 'PSH-Tech', img: '/img/psh-tech.jpg', skills: ['React', 'TypeScript', 'Cloudflare', 'AI agent'],
     alt: { id: 'Peta sinar matahari Indonesia di PSH-Tech', en: 'The sunshine map of Indonesia in PSH-Tech' },
     text: { id: 'Peta sinar matahari Indonesia sampai 7.069 kecamatan, untuk merencanakan panel surya atap. Ada kalkulator biaya dan balik modal, serta asisten AI yang menghitung lewat kode, bukan menebak.', en: 'A sunshine map of Indonesia down to 7,069 districts, for planning rooftop solar. It has a cost and payback calculator, and an AI assistant that computes with code instead of guessing.' },
     links: [{ url: 'https://psht.kohi-labs.com', id: 'Buka peta', en: 'Open the map' }, { url: 'https://github.com/daksuncode/PSH-Tech', id: 'Lihat kode', en: 'View code' }] },
-  { k: 'memor', name: 'memor.id', img: '/img/memor-id.jpg', skills: ['React', 'TypeScript', 'Cloudflare', 'UI/UX'],
+  { k: 'memor', slug: 'memor-id', name: 'memor.id', img: '/img/memor-id.jpg', skills: ['React', 'TypeScript', 'Cloudflare', 'UI/UX'],
     alt: { id: 'Logo memor.id', en: 'The memor.id logo' },
     text: { id: 'Undangan digital yang menyapa setiap tamu dengan namanya, lengkap dengan RSVP, buku ucapan, dan check-in QR di hari acara. Segera hadir.', en: 'Digital invitations that greet every guest by name, with RSVP, a guest book and QR check-in on the day. Coming soon.' },
     links: [{ url: 'https://memor.id', id: 'Buka situs', en: 'Visit site' }] },

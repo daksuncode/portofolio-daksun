@@ -4,7 +4,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { SKILLS } from '../data.js'
 import { createMe } from './person.js'
 
-export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleSky, shown, lost }) => {
+export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleSky, shown, loading, lost }) => {
   const TAU = Math.PI * 2, V3 = THREE.Vector3
   let seed = 7
   const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647 }
@@ -700,11 +700,12 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     // The first draw of a material blocks the page, so they come in one part at a time and the buttons keep working
     const mats = parts.map(o => { const s = new Set(); o.traverse(m => [m.material ?? []].flat().forEach(x => x.visible && s.add(x))); return s })
     for (const s of mats) for (const m of s) m.visible = false
-    const met = new Set(); film.setSize(64, 36); shot.setSize(32, 18) // only the shaders matter here, not the pixels
+    const met = new Set(), total = mats.reduce((a, s) => a + s.size, 0); let done = 0; film.setSize(64, 36); shot.setSize(32, 18) // only the shaders matter here, not the pixels
     for (const [n, o] of parts.entries()) {
       gl.setRenderTarget(film); const ready = gl.compileAsync({ traverse: f => o.traverse(f), traverseVisible() {} }, cam, scene); gl.setRenderTarget(null)
       await ready; if (dead) return
       for (const m of mats[n]) {
+        loading(++done / total)
         if (m.visible) continue
         while (still && !dead) await new Promise(r => setTimeout(r, 50)) // the greeting is leaving, do not stall it
         m.visible = true
@@ -720,7 +721,7 @@ export const createScene = ({ stage, track, calm, tags, pick, pickSkill, toggleS
     }))
     if (cost > 14) { ratio = Math.min(ratio, Math.max(.8, ratio * Math.sqrt(14 / cost))); rest = 1 / 20; size() }
     stage.dataset.cost = Math.round(cost)
-    U.time.value = 0; primed = true
+    U.time.value = 0; primed = true; draw() // also when the page was reloaded further down
     seen.observe(stage)
   })().catch(e => { console.error(e); if (!dead) lost() })
 

@@ -9,11 +9,12 @@ npm run deploy   # builds and deploys to daksun.id
 ```
 
 A push to `main` deploys by itself (`.github/workflows/deploy.yml`). It needs the repository secret `CLOUDFLARE_API_TOKEN`.
-The greeting shows on the first visit only; `/?intro` shows it again.
+The greeting shows on every visit until the 3D scene is ready, and types faster from the second one; `/?intro` types it at full length.
 
 | Path | What |
 |---|---|
 | `src/App.jsx`, `src/Hero.jsx` | The page, in Indonesian and English |
+| `src/Detail.jsx`, `src/details.js` | A page per project at `/projects/<slug>`, and its text |
 | `src/Intro.jsx` | The typed greeting, shown while the scene loads |
 | `public/hero-*.webp` | Stills of the scene, shown until it is ready |
 | `src/data.js` | Projects, skills and the commit history |

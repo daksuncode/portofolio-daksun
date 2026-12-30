@@ -1,0 +1,93 @@
+/* The longer story of each project, by its key in data.js. Every text is [Indonesian, English] */
+export const DETAILS = {
+  fish: {
+    lead: ['Gim santai tentang hidup di desa nelayan, dibuka lewat browser di laptop atau HP. Tidak ada yang perlu dipasang.', 'A relaxed game about life in a fishing village, opened in the browser on a laptop or phone. There is nothing to install.'],
+    facts: [
+      [['Peran saya', 'My role'], ['Pembuat', 'Creator']],
+      [['Status', 'Status'], ['Bisa dimainkan sekarang', 'Playable now']],
+      [['Dibuat dengan', 'Built with'], ['Three.js, JavaScript, Cloudflare Workers, D1', 'Three.js, JavaScript, Cloudflare Workers, D1']],
+    ],
+    parts: [
+      [['Apa yang bisa dilakukan di sana', 'What you can do there'],
+        ['Pusatnya sebuah danau pegunungan yang bisa didayungi dengan perahu. Selebihnya terserah pemain: memancing, bertani, memasak, menata rumah, atau membantu warga desa.', 'At its centre is a mountain lake you can row across. The rest is up to you: fish, farm, cook, furnish a home or help the villagers.'],
+        ['Pemain juga bisa punya lahan sendiri, dengan rumah yang bisa diperbesar, kolam ikan, dan kandang berisi hewan ternak. Kalau ingin suasana lain, balon udara terbang ke Jepang, Wild West, Borneo, dan gurun.', 'Players can also own land, with a house that can grow, a fish pond and a barn full of animals. For a change of scenery, a hot-air balloon flies to Japan, the Wild West, Borneo and the desert.']],
+      [['Semuanya lahir dari kode', 'All of it comes from code'],
+        ['Tidak ada model 3D yang diunduh atau lagu yang dibeli. Setiap rumah, pohon, orang, suara, dan lagu dibuat oleh kode. Gambar ikon di antarmukanya pun diambil dari model yang sama, jadi tampilannya selalu serasi.', 'No 3D models were downloaded and no songs were bought. Every house, tree, person, sound and song is made by code. Even the pictures in the interface are drawn from the same models, so everything matches.'],
+        ['Gimnya memakai Three.js dan JavaScript biasa, tanpa framework.', 'The game uses Three.js and plain JavaScript, without a framework.']],
+      [['Curang tidak ada gunanya', 'Cheating gets you nowhere'],
+        ['Koin, barang, dan kemajuan pemain diputuskan oleh server. Gim di browser hanya melaporkan apa yang dilakukan pemain, lalu server menghitung ulang dengan aturan yang sama.', 'Coins, items and progress are decided by the server. The game in the browser only reports what the player did, and the server works it out again with the same rules.'],
+        ['Ada pengujian otomatis yang memastikan permainan jujur diterima dan berbagai cara curang ditolak.', 'Automated tests check that honest play goes through and that many ways of cheating do not.']],
+      [['Dibuat juga untuk HP', 'Made for phones too'],
+        ['Di HP, pemain berjalan dengan stik dan tombol bulat yang ukurannya mengikuti layar. Pindah wilayah tidak memuat ulang halaman, sehingga layar penuh tetap bertahan dan memori wilayah lama dilepas.', 'On a phone, players walk with a stick and round buttons that follow the size of the screen. Travelling to another region does not reload the page, so full screen stays on and the memory of the old region is released.']],
+    ],
+    pics: [
+      ['/img/fish-japan.webp', ['Dermaga dan rumah kayu di Jepang', 'The harbor and wooden houses of Japan']],
+      ['/img/fish-borneo.webp', ['Kampung di atas air di Borneo', 'The village on stilts in Borneo']],
+      ['/img/fish-land.webp', ['Lahan sendiri dengan rumah, ladang, dan kandang', 'Your own land with a house, fields and a barn']],
+      ['/img/fish-cabin.webp', ['Memilih karakter di kabin kapal', 'Choosing a character in the ship cabin']],
+    ],
+  },
+  psh: {
+    lead: ['“Kalau saya pasang panel surya, dapat listrik berapa dan kapan balik modal?” PSH-Tech menjawabnya untuk setiap kecamatan di petanya.', '“If I install solar panels, how much power will I get and when do they pay off?” PSH-Tech answers that for every district on its map.'],
+    facts: [
+      [['Peran saya', 'My role'], ['Desain, frontend, backend, dan data', 'Design, frontend, backend and data']],
+      [['Status', 'Status'], ['Online, kodenya terbuka', 'Online, with public code']],
+      [['Dibuat dengan', 'Built with'], ['React, TypeScript, MapLibre, Hono, Cloudflare Workers', 'React, TypeScript, MapLibre, Hono, Cloudflare Workers']],
+    ],
+    parts: [
+      [['Masalahnya', 'The problem'],
+        ['Hasil panel surya bergantung pada lokasinya. Datanya tersedia untuk umum, tetapi berupa angka radiasi yang sulit dibaca oleh pemilik rumah yang hanya ingin tahu apakah atapnya layak dipasangi panel.', 'What a solar panel produces depends on where it stands. The data is public, but it comes as irradiation figures that say little to a homeowner who only wants to know whether the roof is worth it.'],
+        ['PSH-Tech mengubahnya menjadi peta berwarna yang bisa diklik, dari 522 kabupaten dan kota sampai 7.069 kecamatan.', 'PSH-Tech turns it into a coloured map you can click, from 522 regencies and cities down to 7,069 districts.']],
+      [['Dari sinar matahari ke rupiah', 'From sunshine to rupiah'],
+        ['Kalkulatornya membandingkan tagihan PLN selama 25 tahun dengan dan tanpa panel surya, lengkap dengan biaya pasang dan waktu balik modal. Hanya listrik yang dipakai siang hari yang dihitung sebagai penghematan, karena sejak Permen ESDM 2/2024 kelebihan listrik tidak lagi memotong tagihan.', 'The calculator compares 25 years of electricity bills with and without solar, including the cost of installation and the payback time. Only power used during the day counts as a saving, because since regulation Permen ESDM 2/2024 surplus power no longer lowers the bill.'],
+        ['Pengguna juga bisa menggambar atapnya langsung di peta untuk mengetahui luasnya dan jumlah panel yang muat.', 'You can also draw your roof on the map to see its area and how many panels fit.']],
+      [['AI yang menghitung, bukan menebak', 'An AI that calculates instead of guessing'],
+        ['Asisten AI mengambil data wilayah dan menjalankan kalkulator lewat kode, jadi angkanya tidak dikarang oleh model. AI juga bisa membaca pemakaian listrik dari foto tagihan PLN, dan fotonya tidak disimpan.', 'The AI assistant looks up the region and runs the calculator in code, so the model does not make up the numbers. It can also read your usage from a photo of an electricity bill, and the photo is not stored.'],
+        ['Pemakaian AI dibatasi per hari agar biayanya terkendali. Saat kuotanya habis, peta dan kalkulator tetap berjalan.', 'AI use has a daily limit to keep costs under control. When it runs out, the map and the calculator keep working.']],
+      [['Terbuka soal ketelitian', 'Open about accuracy'],
+        ['Ada dua sumber data, NASA POWER dan Global Solar Atlas, dan selisih keduanya bisa ditampilkan di peta. Untuk teknisi, laporan PDF-nya memuat sumber, rumus, dan asumsi yang dipakai.', 'There are two data sources, NASA POWER and Global Solar Atlas, and the map can show where they differ. For engineers, the PDF report lists the sources, formulas and assumptions.']],
+    ],
+    pics: [
+      ['/img/psh-region.webp', ['Satu kabupaten dengan nilai tiap kecamatan', 'One regency with the value of each district']],
+      ['/img/psh-calculator.webp', ['Kalkulator biaya untuk satu kecamatan', 'The cost calculator for one district']],
+    ],
+  },
+  memor: {
+    lead: ['Berawal dari undangan pernikahan yang dibuat satu per satu, lalu menjadi produk yang bisa dipakai untuk banyak acara.', 'It began with wedding invitations built one by one, and became a product that works for many events.'],
+    facts: [
+      [['Dikerjakan oleh', 'Made by'], ['Tim Kohi Labs, bersama Lunéa', 'The Kohi Labs team, with Lunéa']],
+      [['Status', 'Status'], ['Akses awal, segera dibuka untuk umum', 'Early access, opening to everyone soon']],
+      [['Dibuat dengan', 'Built with'], ['React, TypeScript, Cloudflare', 'React, TypeScript, Cloudflare']],
+    ],
+    parts: [
+      [['Masalahnya', 'The problem'],
+        ['Dulu setiap undangan digital dibangun developer dari nol. Cara itu tidak sanggup mengikuti event organizer yang menangani banyak pasangan dalam satu musim.', 'Every digital invitation used to be built by a developer from scratch. That cannot keep up with an event organiser who looks after many couples in a season.'],
+        ['Bersama Lunéa, wedding usher dan event organizer, kami mulai dari satu pernikahan sungguhan pada Juni 2026. Dari situ kami tahu apa saja yang dibutuhkan setiap acara.', 'With Lunéa, a wedding usher and event organiser, we started from one real wedding in June 2026. It showed us what every event needs.']],
+      [['Dari undangan sampai pintu masuk', 'From the invitation to the front door'],
+        ['Tamu menerima undangan yang menyapa namanya, membalas RSVP, menulis ucapan, dan melihat peta lokasi. Di hari acara, mereka masuk dengan memindai kode QR.', 'Guests get an invitation that greets them by name, reply to the RSVP, leave their wishes and find the venue on a map. On the day, they check in with a QR code.'],
+        ['Di sisi penyelenggara ada panel admin untuk mengelola tamu, mengimpor daftar dari CSV, dan mengirim undangan lewat WhatsApp.', 'Organisers have an admin panel to manage guests, import a list from CSV and send invitations over WhatsApp.']],
+      [['Tema disimpan sebagai data', 'Themes are stored as data'],
+        ['Warna dan gaya setiap acara disimpan sebagai data, bukan ditulis di dalam kode. Undangan untuk pasangan baru bisa disiapkan tanpa merilis kode baru.', 'The look of each event is stored as data instead of being written into the code. An invitation for a new couple can be set up without releasing new code.']],
+      [['Arti namanya', 'What the name means'],
+        ['Memor berasal dari bahasa Latin yang berarti mengingat, digabung dengan mi amor, bahasa Spanyol untuk cintaku.', 'Memor is Latin for remembering, combined with mi amor, Spanish for my love.']],
+    ],
+  },
+  kohi: {
+    lead: ['Kami merancang, membangun, dan menumbuhkan produk digital, untuk klien maupun untuk kami sendiri.', 'We design, build and grow digital products, for clients and for ourselves.'],
+    facts: [
+      [['Peran saya', 'My role'], ['Co-Founder & Full-Stack Engineer', 'Co-Founder & Full-Stack Engineer']],
+      [['Lokasi', 'Location'], ['Jakarta, Indonesia', 'Jakarta, Indonesia']],
+      [['Klien', 'Clients'], ['KalaKita, Lunéa, Peashy, Konfersi', 'KalaKita, Lunéa, Peashy, Konfersi']],
+    ],
+    parts: [
+      [['Apa yang kami kerjakan', 'What we do'],
+        ['Kami membantu dari tahap mencari tahu apa yang perlu dibuat sampai produknya berjalan: riset dan desain UI/UX, aplikasi web, fitur AI, infrastruktur cloud, serta pengolahan data.', 'We help from working out what to build until it is running: UI/UX research and design, web applications, AI features, cloud infrastructure and data work.'],
+        ['Selain proyek klien, kami juga membangun produk bersama partner dengan bagi hasil.', 'Besides client projects, we also build products together with partners on shared revenue.']],
+      [['Contoh: toko online Peashy', 'Example: the Peashy online store'],
+        ['Peashy adalah label fashion yang berjualan online. Kami membangun toko, panel admin, dan API-nya, lalu menyambungkannya ke pembayaran dan lima kurir.', 'Peashy is a fashion label that sells online. We built its storefront, admin panel and API, then connected them to payments and five couriers.'],
+        ['Stok per warna dan ukuran, diskon, voucher, dan membership diatur sendiri oleh tim Peashy. Mereka tidak perlu memanggil developer setiap ada promo.', 'The Peashy team manages stock by colour and size, discounts, vouchers and membership on its own. They do not need a developer for every promotion.']],
+      [['Produk kami sendiri', 'Our own products'],
+        ['Socialyze.me membantu mengelola media sosial, dan memor.id mengurus undangan digital. AI Builder Kohi, pembuat situs dan dashboard dari sebuah brief, serta Kohi-Flow, pengelola keuangan untuk freelancer dan agensi kecil, masih disiapkan.', 'Socialyze.me helps manage social media, and memor.id takes care of digital invitations. AI Builder Kohi, which makes websites and dashboards from a brief, and Kohi-Flow, which handles finances for freelancers and small agencies, are on their way.']],
+    ],
+  },
+}

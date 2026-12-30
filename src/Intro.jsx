@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useT } from './App.jsx'
 
-const CHAR = 36, PAUSE = 480, HOLD = 700, PATIENCE = 4000
+const HOLD = 700, PATIENCE = 30000 // how long the greeting stays once typed: with the scene ready, and at most
 
-/* First visit only: types a greeting on black while the 3D scene is prepared behind it.
+/* Types a greeting on black until the 3D scene behind it can be used. Faster for someone who has seen it before.
    The letters and the caret are compositor animations, so they keep moving while the scene blocks the page. */
 export const wanted = () => {
-  if (location.search === '?intro') return true // to watch it again
-  try { return !localStorage.met && !location.hash && !matchMedia('(prefers-reduced-motion:reduce)').matches } catch { return false }
+  if (location.search === '?intro') return true
+  return ['', '#top', '#skill'].includes(location.hash) && !matchMedia('(prefers-reduced-motion:reduce)').matches
 }
 
-export default function Intro({ up, started, leave, done }) {
+export default function Intro({ up, load, started, leave, done }) {
   const t = useT(), box = useRef(), caret = useRef(), typed = useRef(0), left = useRef(false)
   const lines = [
     t('Hai! Saya Dicky Abdurahman.', "Hi! I'm Dicky Abdurahman."),
@@ -43,7 +43,9 @@ export default function Intro({ up, started, leave, done }) {
     const type = () => {
       if (gone) return
       const home = caret.current.offsetParent.getBoundingClientRect(), stops = []
-      let at = 300
+      let at = 300, met
+      try { met = localStorage.met && location.search !== '?intro' } catch {}
+      const [CHAR, PAUSE] = met ? [14, 160] : [36, 480]
       for (const line of box.current.querySelectorAll('[data-line]')) {
         for (const c of line.querySelectorAll('i')) {
           c.animate({ opacity: [0, 1] }, { duration: 1, delay: at, fill: 'both' })
@@ -71,7 +73,7 @@ export default function Intro({ up, started, leave, done }) {
   }, [up])
 
   return (
-    <dialog id="intro" ref={box} tabIndex={-1} aria-label={lines[0]} onClose={done} onCancel={e => { e.preventDefault(); go() }} onClick={go}>
+    <dialog id="intro" ref={box} tabIndex={-1} aria-label={lines[0]} onClose={done} onCancel={e => { e.preventDefault(); go() }} onClick={() => up && go()}>
       {['fill', 'top', 'bottom', 'west', 'east'].map(k => <em key={k} data-pane={k} />)}
       <div>
         {lines.map((line, n) => (
@@ -79,7 +81,8 @@ export default function Intro({ up, started, leave, done }) {
         ))}
         <s ref={caret} aria-hidden="true"><u /></s>
       </div>
-      <button className="tog" type="button">{t('Lewati', 'Skip')}</button>
+      <span className="load">{up ? t('Siap', 'Ready') : t('Menyiapkan dunia 3D', 'Preparing the 3D world') + ` ${Math.round(load * 100)}%`}</span>
+      <button className="tog" type="button" onClick={go}>{t('Lewati', 'Skip')}</button>
     </dialog>
   )
 }

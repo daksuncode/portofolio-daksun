@@ -10,7 +10,7 @@ export default function Hero({ onLang }) {
   const top = useRef(), stage = useRef(), tags = useRef(), world = useRef(null), act = useRef({})
   const [picked, setPicked] = useState(''), [skill, setSkill] = useState(''), [night, setNight] = useState(false)
   const [step, setStep] = useState(0), [flat, setFlat] = useState(false)
-  const [intro, setIntro] = useState(wanted), [up, setUp] = useState(false), go = useRef()
+  const [intro, setIntro] = useState(wanted), [up, setUp] = useState(false), [load, setLoad] = useState(0), go = useRef()
 
   const move = by => setPicked(p => KEYS[p ? (KEYS.indexOf(p) + by + KEYS.length) % KEYS.length : by > 0 ? 0 : KEYS.length - 1])
   act.current = { picked, pick: setPicked, pickSkill: k => setSkill(s => (s === k ? '' : k)), toggleSky: () => setNight(n => !n), move, step }
@@ -29,7 +29,7 @@ export default function Hero({ onLang }) {
         world.current = createScene({
           stage: stage.current, track: top.current, calm, tags: [...tags.current.children],
           pick: k => act.current.pick(k), pickSkill: k => act.current.pickSkill(k), toggleSky: () => act.current.toggleSky(),
-          shown: () => setUp(true),
+          shown: () => setUp(true), loading: setLoad,
           lost: () => { world.current = null; if (tries++ < 1) timer = setTimeout(boot, 1200); else setFlat(true) },
         })
         if (act.current.picked) world.current.aim(act.current.picked)
@@ -78,7 +78,7 @@ export default function Hero({ onLang }) {
   const project = PROJECTS.find(p => p.k === picked), tool = SKILLS.find(s => s.k === skill)
 
   return (
-    <section id="top" ref={top} className={flat ? 'flat' : ''}><i id="skill" />{intro && <Intro up={up || flat} started={() => go.current()} leave={() => { if (up) world.current?.enter(); else world.current?.hold(true) }} done={() => { go.current(); world.current?.hold(false); setIntro(false) }} />}<div className="pin">
+    <section id="top" ref={top} className={flat ? 'flat' : ''}><i id="skill" />{intro && <Intro up={up || flat} load={load} started={() => go.current()} leave={() => { if (up) world.current?.enter(); else world.current?.hold(true) }} done={() => { go.current(); world.current?.hold(false); setIntro(false) }} />}<div className="pin">
       <header>
         <a className="me" href="#top">Daksun</a>
         <nav>
@@ -97,7 +97,8 @@ export default function Hero({ onLang }) {
             <p>{t(project.text.id, project.text.en)}</p>
             <div className="row">
               <a className="btn" href={project.links[0].url}>{t(project.links[0].id, project.links[0].en)}</a>
-              <button className="btn line" type="button" onClick={() => setPicked('')}>{t('Kembali', 'Back')}</button>
+              <a className="btn line" href={`/projects/${project.slug}`}>{t('Baca detail', 'Read more')}</a>
+              <button className="btn line shut" type="button" aria-label={t('Kembali', 'Back')} onClick={() => setPicked('')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             </div>
           </article>
         ) : step === 1 ? (
