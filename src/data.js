@@ -20,6 +20,10 @@ export const PROJECTS = [
     alt: { id: 'Halaman depan situs Kohi Labs', en: 'The home page of the Kohi Labs website' },
     text: { id: 'Software house sekaligus inkubator yang saya dirikan bersama tim. Kami mengerjakan proyek klien dan membangun produk sendiri.', en: 'The software house and incubator I co-founded. We take on client projects and build products of our own.' },
     links: [{ url: 'https://www.kohi-labs.com', id: 'Buka situs', en: 'Visit site' }] },
+  { k: 'hub', slug: 'enterprise-ai-hub', name: 'Enterprise AI Hub', img: '/img/ai-hub.webp', skills: ['AI agent', 'MCP', 'Laravel'],
+    alt: { id: 'Diagram: Claude, ChatGPT, dan chat di aplikasi web terhubung lewat AI hub ke rapat, tugas, target, dan pengetahuan perusahaan', en: 'Diagram: Claude, ChatGPT and the chat in the web app connect through the AI hub to meetings, tasks, goals and company knowledge' },
+    text: { id: 'Sebagai AI Engineer, saya membangun satu agen AI untuk aplikasi rapat, tugas, dan target sebuah perusahaan, serta server MCP dengan 35+ tool untuk Claude dan ChatGPT. Setiap perubahan menunggu persetujuan manusia.', en: 'As AI Engineer, I built one AI agent across a company suite of meeting, task and goal apps, and an MCP server with 35+ tools for Claude and ChatGPT. Every change waits for a person to approve it.' },
+    links: [] }, // under NDA: no client name and no link
   { k: 'fish', slug: 'fish-fi', name: 'Fish-fi', img: '/img/fish-fi.jpg', skills: ['Three.js', 'Cloudflare'],
     alt: { id: 'Desa di tepi danau pegunungan dalam Fish-fi', en: 'A village by a mountain lake in Fish-fi' },
     text: { id: 'Desa nelayan 3D yang santai di browser: mendayung, memancing, bertani, lalu naik balon ke Jepang, Wild West, Borneo, dan gurun. Semua model, suara, dan lagunya dibuat dengan kode.', en: 'A cozy 3D fishing village in the browser: row, fish, farm, then fly by balloon to Japan, the Wild West, Borneo and the desert. Every model, sound and song is made by code.' },
@@ -33,5 +37,8 @@ export const PROJECTS = [
     text: { id: 'Undangan digital yang menyapa setiap tamu dengan namanya, lengkap dengan RSVP, buku ucapan, dan check-in QR di hari acara. Segera hadir.', en: 'Digital invitations that greet every guest by name, with RSVP, a guest book and QR check-in on the day. Coming soon.' },
     links: [{ url: 'https://memor.id', id: 'Buka situs', en: 'Visit site' }] },
 ]
+
+// The projects with an island in the 3D scene, in the order of the islands
+export const ISLES = PROJECTS.filter(p => p.k !== 'hub')
 
 export const COMMITS = {"05-07":1,"05-08":3,"05-09":2,"05-20":12,"05-21":1,"05-22":5,"05-23":9,"05-24":8,"05-25":5,"06-08":1,"06-16":9,"06-17":20,"06-18":10,"06-19":15,"06-20":27,"06-24":1,"06-26":3,"06-27":2,"06-28":2,"06-29":1,"07-01":4,"07-10":1,"07-12":2,"07-13":1,"07-24":34,"07-25":5,"07-30":1,"07-31":1,"08-01":20,"08-02":20,"08-03":2,"08-04":3,"08-05":5,"08-06":1,"08-07":2,"08-08":1,"08-09":3,"08-10":12,"08-11":7,"08-21":1,"08-22":2,"08-23":1,"09-03":28,"09-04":27,"09-05":24,"09-06":25,"09-07":16,"09-08":8,"09-10":11,"09-11":10,"09-12":7,"09-14":18,"09-15":4,"09-16":1,"09-17":2,"09-18":1,"09-21":12,"09-22":16,"10-01":3,"10-02":30,"10-03":1,"10-04":1,"10-05":1,"10-06":3,"10-07":7,"10-08":16,"10-09":7,"10-11":17,"10-12":5,"10-13":16,"10-14":4,"10-15":1,"10-16":4,"10-17":5,"10-18":4,"10-19":5,"10-20":21,"10-22":5,"10-26":1,"10-27":10,"10-29":2,"11-03":2,"11-10":14,"11-12":20,"11-13":6,"11-16":10,"11-17":5,"11-19":4,"11-20":6,"11-22":1,"11-23":2,"11-24":10,"11-25":30,"11-30":7,"12-01":46,"12-02":23,"12-03":24,"12-04":48,"12-05":19,"12-06":1,"12-07":42,"12-08":32,"12-09":39,"12-10":11,"12-11":50,"12-14":23,"12-15":28,"12-16":15,"12-17":1,"12-18":1,"12-21":13,"12-22":6,"12-25":74,"12-26":102,"12-27":111,"12-28":61}

@@ -1,5 +1,25 @@
 /* The longer story of each project, by its key in data.js. Every text is [Indonesian, English] */
 export const DETAILS = {
+  hub: {
+    lead: ['Satu agen AI yang memahami rapat, tugas, dan target sebuah perusahaan, dan selalu meminta persetujuan sebelum mengubah sesuatu.', 'One AI agent that knows the meetings, tasks and goals of a company, and always asks before it changes anything.'],
+    facts: [
+      [['Peran saya', 'My role'], ['AI Engineer', 'AI Engineer']],
+      [['Waktu', 'Period'], ['Juli sampai Desember 2026', 'July to December 2026']],
+      [['Klien', 'Client'], ['Dirahasiakan (NDA)', 'Confidential (NDA)']],
+    ],
+    parts: [
+      [['Satu agen untuk tiga aplikasi', 'One agent for three apps'],
+        ['Rapat, tugas, dan target berada di aplikasi yang berbeda. Saya membangun AI hub di tengahnya, supaya satu agen bisa bekerja dengan ketiganya.', 'Meetings, tasks and goals live in separate apps. I built an AI hub between them, so that a single agent can work with all three.'],
+        ['Setiap permintaan membawa identitas pengguna yang ditandatangani. Data tiap perusahaan dipisahkan, dan tindakan AI tercatat di log audit.', 'Every request carries a signed user identity. The data of each company is kept apart, and what the AI does is written to an audit log.']],
+      [['Bisa dipakai dari Claude dan ChatGPT', 'Usable from Claude and ChatGPT'],
+        ['Saya membuat server MCP dengan 35+ tool yang sudah berjalan di produksi. Lewat server itu, Claude dan ChatGPT bisa membaca rapat, tugas, target, dan pengetahuan perusahaan, lalu mengusulkan perubahan.', 'I built an MCP server with 35+ tools, running in production. Through it, Claude and ChatGPT can read meetings, tasks, goals and company knowledge, and propose changes.'],
+        ['Aksesnya memakai OAuth 2.1: pendaftaran klien dinamis, PKCE, single sign-on, dan halaman persetujuan.', 'Access runs on OAuth 2.1, with dynamic client registration, PKCE, single sign-on and a consent page.']],
+      [['AI mengusulkan, manusia memutuskan', 'The AI proposes, a person decides'],
+        ['Perubahan dari AI muncul sebagai kartu persetujuan di chat dan baru dijalankan setelah disetujui. Di aplikasi web Laravel, saya menambahkan API baca, tulis, dan undo untuk AI hub, juga riwayat chat dan onboarding lewat chat.', 'A change from the AI shows up in the chat as an approval card and only runs once someone approves it. In the Laravel web app I added read, write and undo APIs for the hub, along with chat history and onboarding by chat.']],
+      [['Sampai urusan langganan', 'All the way to subscriptions'],
+        ['Saya juga mengerjakan langganan di aplikasi iOS, webhook pembayaran, kuota pemakaian, Sign in with Apple, dan penghapusan akun.', 'I also worked on subscriptions in the iOS app, payment webhooks, usage quotas, Sign in with Apple and account deletion.']],
+    ],
+  },
   fish: {
     lead: ['Gim santai tentang hidup di desa nelayan, dibuka lewat browser di laptop atau HP. Tidak ada yang perlu dipasang.', 'A relaxed game about life in a fishing village, opened in the browser on a laptop or phone. There is nothing to install.'],
     facts: [

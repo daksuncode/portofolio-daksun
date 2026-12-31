@@ -80,7 +80,7 @@ function Work() {
             <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
             <p>{t(p.text.id, p.text.en)}</p>
             <p className="stack">{p.skills.join(', ')}</p>
-            <span className="row"><a className="btn" href={`/projects/${p.slug}`} aria-label={`${t('Baca detail', 'Read more')}: ${p.name}`}>{t('Baca detail', 'Read more')}</a><a className="btn line" href={p.links[0].url}>{t(p.links[0].id, p.links[0].en)}</a></span>
+            <span className="row"><a className="btn" href={`/projects/${p.slug}`} aria-label={`${t('Baca detail', 'Read more')}: ${p.name}`}>{t('Baca detail', 'Read more')}</a>{p.links[0] && <a className="btn line" href={p.links[0].url}>{t(p.links[0].id, p.links[0].en)}</a>}</span>
           </div>
         </article>
       ))}</div>

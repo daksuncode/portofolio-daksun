@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useT } from './App.jsx'
 import Intro, { wanted } from './Intro.jsx'
-import { PROJECTS, SKILLS } from './data.js'
+import { ISLES, SKILLS } from './data.js'
 
-const KEYS = PROJECTS.map(p => p.k)
+const KEYS = ISLES.map(p => p.k)
 
 export default function Hero({ onLang }) {
   const t = useT()
@@ -75,7 +75,7 @@ export default function Hero({ onLang }) {
     return () => removeEventListener('keydown', onKey)
   }, [])
 
-  const project = PROJECTS.find(p => p.k === picked), tool = SKILLS.find(s => s.k === skill)
+  const project = ISLES.find(p => p.k === picked), tool = SKILLS.find(s => s.k === skill)
 
   return (
     <section id="top" ref={top} className={flat ? 'flat' : ''}><i id="skill" />{intro && <Intro up={up || flat} load={load} started={() => go.current()} leave={() => { if (up) world.current?.enter(); else world.current?.hold(true) }} done={() => { go.current(); world.current?.hold(false); setIntro(false) }} />}<div className="pin">
@@ -130,7 +130,7 @@ export default function Hero({ onLang }) {
       </div>
 
       <div id="stage" ref={stage}>
-        <div id="tags" ref={tags}>{PROJECTS.map(p => (
+        <div id="tags" ref={tags}>{ISLES.map(p => (
           <button key={p.k} type="button" data-k={p.k} aria-pressed={picked === p.k} onClick={() => setPicked(picked === p.k ? '' : p.k)}>{p.name}</button>
         ))}</div>
         <div id="hint">
