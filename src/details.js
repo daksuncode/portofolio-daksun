@@ -20,6 +20,24 @@ export const DETAILS = {
         ['Saya juga mengerjakan langganan di aplikasi iOS, webhook pembayaran, kuota pemakaian, Sign in with Apple, dan penghapusan akun.', 'I also worked on subscriptions in the iOS app, payment webhooks, usage quotas, Sign in with Apple and account deletion.']],
     ],
   },
+  voice: {
+    lead: ['Mengajak AI bicara langsung lewat suara, dengan model yang berjalan di server yang saya siapkan sendiri, bukan lewat API pihak lain.', 'Talking to an AI by voice, with a model running on a server I set up myself instead of a third-party API.'],
+    facts: [
+      [['Peran saya', 'My role'], ['Deployment, optimasi, dan benchmark', 'Deployment, tuning and benchmark']],
+      [['Status', 'Status'], ['Uji coba, November 2026', 'Experiment, November 2026']],
+      [['Dibuat dengan', 'Built with'], ['MiniCPM-o 4.5, vLLM-Omni, PyTorch, RTX 5090', 'MiniCPM-o 4.5, vLLM-Omni, PyTorch, RTX 5090']],
+    ],
+    parts: [
+      [['Tiga tahap dalam satu GPU', 'Three stages on one GPU'],
+        ['Modelnya bekerja dalam tiga tahap: memahami suara dan menyusun jawaban, mengubah jawaban menjadi token suara, lalu membentuk gelombang suaranya. Ketiganya harus berbagi satu GPU dengan memori 32 GB.', 'The model works in three stages: it understands speech and writes a reply, turns the reply into speech tokens, then shapes the sound wave. All three have to share one GPU with 32 GB of memory.'],
+        ['Konfigurasi bawaannya disiapkan untuk 16 sesi. Saya menyesuaikannya untuk dua sesi bersamaan, membagi jatah memori tiap tahap, membatasi KV cache, dan mematikan bagian gambar dan video yang tidak dipakai. Modelnya tetap berjalan di presisi bf16, tanpa kuantisasi.', 'The stock configuration is sized for 16 sessions. I resized it for two at a time, divided the memory between the stages, capped the KV cache and switched off the image and video parts it did not need. The model still runs in bf16 precision, without quantization.']],
+      [['Hasil pengukurannya', 'What I measured'],
+        ['Untuk satu pengguna, suara pertama keluar sekitar 0,75 detik setelah permintaan diterima, diukur di server. Suaranya dibuat 5 sampai 6 kali lebih cepat dari durasinya, dengan pemakaian memori GPU sekitar 30 GB.', 'For one user, the first audio comes out about 0.75 seconds after the request, measured on the server. Speech is generated 5 to 6 times faster than it plays, using about 30 GB of GPU memory.'],
+        ['Saya juga menguji ucapannya dengan mentranskripnya kembali memakai Whisper. Bahasa Inggris dan Mandarin hampir tanpa salah, sedangkan bahasa Melayu salah sekitar 40% kata, jadi model ini belum layak untuk bahasa itu. Ujinya kecil, lima kalimat per bahasa.', 'I also checked its speech by transcribing it back with Whisper. English and Mandarin were almost free of errors, while Malay got about 40% of the words wrong, so the model is not ready for that language. The test was small, with five sentences per language.']],
+      [['Menyiapkan mesin AI lain', 'Preparing another AI machine'],
+        ['Untuk NVIDIA GB10 (DGX Spark), saya menulis skrip instalasi yang memasang server LLM dengan llama.cpp, pengenal suara, dan pembuat suara di prosesor ARM. Instalasinya diuji otomatis di GitHub Actions.', 'For the NVIDIA GB10 (DGX Spark), I wrote install scripts that set up an LLM server with llama.cpp, speech recognition and speech synthesis on an ARM processor. GitHub Actions tests the installation automatically.']],
+    ],
+  },
   fish: {
     lead: ['Gim santai tentang hidup di desa nelayan, dibuka lewat browser di laptop atau HP. Tidak ada yang perlu dipasang.', 'A relaxed game about life in a fishing village, opened in the browser on a laptop or phone. There is nothing to install.'],
     facts: [

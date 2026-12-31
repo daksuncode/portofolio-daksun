@@ -110,8 +110,8 @@ export default function Hero({ onLang }) {
         ) : step === 2 ? (
           <article>
             <h2>{tool ? tool.name : t('Skill saya', 'My skills')}</h2>
-            <p>{!tool ? t('Alat yang saya pakai, mengorbit seperti elektron. Klik salah satu logonya.', 'The tools I work with, orbiting like electrons. Click one of the logos.')
-              : tool.uses ? t(`Saya pakai di ${tool.uses}.`, `I use it in ${tool.uses}.`) : t('Salah satu alat yang saya kuasai.', 'One of the tools I work with.')}</p>
+            <p>{!tool ? t('Saya mengerjakan produk dari desain, antarmuka, API, dan database sampai rilis, termasuk agen AI. Klik salah satu logo untuk melihat apa yang saya kerjakan dengannya.', 'I work on a product from its design, interface, API and database to its release, AI agents included. Click a logo to see what I do with it.')
+              : tool.text ? t(tool.text.id, tool.text.en) : t('Salah satu alat yang saya kuasai.', 'One of the tools I work with.')}</p>
             <div className="row">
               <a className="btn" href="#work">{t('Lihat proyek', 'See projects')}</a>
               {SKILLS.map(s => <button key={s.k} className="tog sr" type="button" onClick={() => act.current.pickSkill(s.k)}>{s.name}</button>)}
@@ -120,7 +120,7 @@ export default function Hero({ onLang }) {
         ) : (
           <article>
             <h1>Dicky Abdurahman</h1>
-            <p>{t('Co-Founder & Full-Stack Engineer di Kohi Labs. Saya membuat produk web, dunia 3D, dan agen AI, dari desain sampai rilis.', 'Co-Founder & Full-Stack Engineer at Kohi Labs. I make web products, 3D worlds and AI agents, from design to release.')}</p>
+            <p>{t('Co-Founder, AI Engineer & Full-Stack Engineer di Kohi Labs. Saya membuat produk web, dunia 3D, dan agen AI, dari desain sampai rilis.', 'Co-Founder, AI Engineer & Full-Stack Engineer at Kohi Labs. I make web products, 3D worlds and AI agents, from design to release.')}</p>
             <div className="row">
               <a className="btn" href="#hi">{t('Hubungi saya', 'Get in touch')}</a>
               <a className="btn line" href="#work">{t('Lihat proyek', 'See projects')}</a>
