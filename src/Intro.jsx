@@ -14,8 +14,8 @@ export default function Intro({ up, load, started, leave, done }) {
   const t = useT(), box = useRef(), caret = useRef(), typed = useRef(0), left = useRef(false)
   const lines = [
     t('Hai! Saya Dicky Abdurahman.', "Hi! I'm Dicky Abdurahman."),
-    t('Co-Founder, AI Engineer & Full-Stack Engineer di Kohi Labs.', 'Co-Founder, AI Engineer & Full-Stack Engineer at Kohi Labs.'),
-    t('Saya membuat produk web, dunia 3D, dan agen AI.', 'I make web products, 3D worlds and AI agents.'),
+    t('AI Engineer dengan latar full-stack.', 'AI Engineer with a full-stack background.'),
+    t('Saya membangun agen AI dan produk web, dari desain sampai rilis.', 'I build AI agents and web products, from design to release.'),
     '$ open daksun.id',
   ]
 

@@ -77,6 +77,7 @@ html:has(#intro[open]:not(.go)){overflow:hidden}
 #say article{width:min(430px,34vw);display:grid;gap:20px}
 #say article[hidden]{display:none}
 #say article :is(a,button){pointer-events:auto}
+#say .btn:not(.shut){padding:0 18px}
 #say p{font-size:18px}
 #say h2{font-size:clamp(34px,4.4vw,54px)}
 #tags button{position:absolute;left:0;top:0;z-index:2;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:#fff;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}
@@ -161,7 +162,6 @@ footer{background:var(--blue);color:#fff;padding:0 var(--pad) 32px}
 @media(max-width:900px){
 .lead,#cover p{font-size:18px}
 #cover .in,#facts dl,#story section,#pics{grid-template-columns:minmax(0,1fr)}
-#say .btn:not(.shut){padding:0 18px}
 
 .pin::before{background:linear-gradient(#061a4dd9,#061a4d99 32%,#061a4d00 50%)}
 header{flex-wrap:wrap}

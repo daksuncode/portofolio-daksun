@@ -120,10 +120,11 @@ export default function Hero({ onLang }) {
         ) : (
           <article>
             <h1>Dicky Abdurahman</h1>
-            <p>{t('Co-Founder, AI Engineer & Full-Stack Engineer di Kohi Labs. Saya membuat produk web, dunia 3D, dan agen AI, dari desain sampai rilis.', 'Co-Founder, AI Engineer & Full-Stack Engineer at Kohi Labs. I make web products, 3D worlds and AI agents, from design to release.')}</p>
+            <p>{t('AI Engineer dengan latar full-stack. Saya membangun agen AI dan produk web, dari desain sampai rilis.', 'AI Engineer with a full-stack background. I build AI agents and web products, from design to release.')}</p>
             <div className="row">
               <a className="btn" href="#hi">{t('Hubungi saya', 'Get in touch')}</a>
               <a className="btn line" href="#work">{t('Lihat proyek', 'See projects')}</a>
+              <a className="btn line" href="/CV-Dicky-Abdurahman.pdf" download>{t('Unduh CV', 'Download CV')}</a>
             </div>
           </article>
         )}
